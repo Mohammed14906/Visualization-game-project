@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Godot
+# ---------------------------------------------------------------------------
+# Import cache, editor layout, generated .scn/.ctex. Rebuilt by `--import`.
+.godot/
+# Android build template, if one is ever generated.
+/android/
+# Exported builds.
+/build/
+/dist/
+*.exe
+*.pck
+*.zip
+
+# ---------------------------------------------------------------------------
+# Binary assets — distributed separately, NOT tracked in git
+# ---------------------------------------------------------------------------
+# See docs/SETUP.md. Restore with tools/dev/fetch_assets.ps1 before first run.
+# The matching *.import files ARE tracked: they carry the retarget and bone-map
+# settings, and Godot would otherwise re-import these with wrong defaults.
+assets/**/*.fbx
+assets/**/*.glb
+assets/**/*.gltf
+assets/**/*.bin
+
+# Textures the importer extracts out of knight.glb on every import
+# (gltf/embedded_image_handling=1). Regenerated, never authored.
+assets/models/knight_knight_*.png
+
+# ---------------------------------------------------------------------------
+# Screenshots and scratch output from tests/tools
+# ---------------------------------------------------------------------------
+/shots/
+/out/
+*.tmp
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/

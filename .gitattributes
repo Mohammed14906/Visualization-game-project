@@ -1,0 +1,38 @@
+# Text files: normalise to LF in the repo, native on checkout.
+* text=auto eol=lf
+
+# Godot text formats — always text, always LF.
+*.gd      text eol=lf
+*.tscn    text eol=lf
+*.tres    text eol=lf
+*.godot   text eol=lf
+*.import  text eol=lf
+*.uid     text eol=lf
+*.cfg     text eol=lf
+*.md      text eol=lf
+*.yml     text eol=lf
+*.sh      text eol=lf
+
+# Windows scripts keep CRLF so PowerShell on older hosts does not choke.
+*.ps1     text eol=crlf
+
+# Binary — never diff, never touch line endings.
+*.res     binary
+*.glb     binary
+*.gltf    binary
+*.fbx     binary
+*.blend   binary
+*.blend1  binary
+*.blend2  binary
+*.png     binary
+*.jpg     binary
+*.exr     binary
+*.hdr     binary
+*.ogg     binary
+*.wav     binary
+*.mp3     binary
+*.ttf     binary
+*.pdf     binary
+
+# Keep the asset pack out of GitHub's language stats.
+docs/**  linguist-documentation
