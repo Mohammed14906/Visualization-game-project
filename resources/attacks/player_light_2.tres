@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackDef" format=3 uid="uid://da44itai567if"]
+
+[ext_resource type="Script" uid="uid://carsir4a41ijf" path="res://scripts/attack_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"light_2"
+anim_state = "attack_2"
+active_start = 0.26
+active_end = 0.42
+recovery_end = 0.8
+combo_window_start = 0.34
+combo_window_end = 0.8
+damage = 42.0
+poise_damage = 26.0
+stamina_cost = 16.0
+lunge_distance = 1.4
