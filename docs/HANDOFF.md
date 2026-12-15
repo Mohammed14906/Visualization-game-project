@@ -80,3 +80,36 @@ Verification approach: run Godot headless for logic tests; add a debug mode that
 - Preview lighting in Blender makes steel read brighter than in-game; judge under game lighting.
 - MCP/Blender: long bakes (~150 s each) exceed the call timeout; poll instead of re-sending. Never switch files over MCP while unsaved work exists.
 
+## 6. Greybox status (step 4.1 complete)
+
+Files under `game\`:
+
+| Path | What |
+|---|---|
+| `scripts/combat_tuning.gd` + `resources/combat_tuning.tres` | The single tuning Resource. Every speed, timing, stamina cost and camera value lives here; nothing else hardcodes a number. |
+| `scripts/anim_config.gd` + `resources/anim_config.tres` | State name → clip name mapping, so final clips swap in as data (§4.3). |
+| `scripts/player.gd` | `CharacterBody3D`, states MOVE/ROLL/HIT/DEAD. Camera-relative movement, walk/strafe/sprint, dodge roll with timed i-frames and a stamina gate, stamina regen with a spend delay, `take_damage()` honouring i-frames. |
+| `scripts/camera_rig.gd` | Top-level follow rig, mouse look, lock-on acquire/drop. |
+| `scripts/boss.gd` | Greybox boss: tracks and approaches the player, stops at `keep_distance`, health + `is_dead`. No attacks yet. |
+| `scripts/arena.gd` | `@tool` generator: elliptical floor (semi-axes 40 × 20) ringed by a closed 6 m wall in 64 box segments — matches the final `ArenaWall-colonly` shape. |
+| `scripts/hud.gd` | Debug HUD: health, stamina, boss health, state name, i-frame flag. |
+| `scenes/arena_greybox.tscn` | Main scene (set as `run/main_scene`). Sky, sun, volumetric fog roughed in with the handoff's warm dust colour. |
+| `tests/greybox_test.tscn` | Headless logic test, 32 checks, all passing. Run: `godot --headless --path . res://tests/greybox_test.tscn` (exit 0 = pass). |
+| `tests/screenshot.tscn` | Saves viewport grabs at fixed frames for eyeballing. Run: `godot --path . --resolution 1280x720 res://tests/screenshot.tscn -- --out=<dir>`. This is where the §4 hitbox debug draw should hang off. |
+
+Input map (in `project.godot`): `move_forward/back/left/right` (WASD), `dodge` (Space / pad B),
+`sprint` (Shift / pad L3), `lock_on` (Q / pad R3), `attack_light` (E / pad X). Physics layers named:
+1 world, 2 player, 3 enemy, 4 player_hitbox, 5 enemy_hitbox.
+
+Tuned starting values: walk 2.2, strafe 3.4, run 5.5 m/s; roll 0.6 s / 4 m / 25 stamina,
+i-frames 0.10–0.45 s; stamina 100, regen 28/s after 0.8 s. All guesses — feel is the user's call.
+
+Decisions made while building:
+- Lock-on needs the target roughly on screen, **except** inside `lockon_close_range` (5 m), so a boss
+  standing behind you is still grabbable.
+- Input during hit-stun and roll recovery is dropped on purpose (`_accepting_input()`).
+- Neutral-input roll back-steps away from the lock target, else straight back.
+
+Open gaps:
+- Lock-on camera keeps the player dead-centre, so the boss hides behind them at range; wants a shoulder offset.
+
