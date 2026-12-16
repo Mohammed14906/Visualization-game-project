@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ClipMeta" format=3]
+
+[ext_resource type="Script" path="res://scripts/clip_meta.gd" id="1_u8h5n"]
+
+[resource]
+script = ExtResource("1_u8h5n")
+length = {
+"Standing Dodge Backward": 1.6333333333333333,
+"Standing Dodge Forward": 1.0,
+"Standing Dodge Left": 0.9666666666666667,
+"Standing Dodge Right": 0.9666666666666667,
+"great sword attack": 1.2,
+"great sword blocking": 0.5,
+"great sword idle": 2.0,
+"great sword impact": 0.8666666666666667,
+"great sword impact (2)": 1.2,
+"great sword power up": 3.5,
+"great sword run": 0.7333333333333333,
+"great sword slash": 1.2666666666666666,
+"great sword slash (2)": 3.533333333333333,
+"great sword strafe": 1.1,
+"great sword strafe (2)": 1.1666666666666667,
+"great sword turn": 0.7333333333333333,
+"great sword walk": 1.3666666666666667,
+"two handed sword death": 2.4
+}
+travel = {
+"Standing Dodge Backward": 2.1008084,
+"Standing Dodge Forward": 2.0695148,
+"Standing Dodge Left": 1.7912923,
+"Standing Dodge Right": 1.8409743,
+"great sword attack": 4.6935703e-08,
+"great sword blocking": 0.097683124,
+"great sword idle": 1.822956e-06,
+"great sword impact": 4.4474217e-07,
+"great sword impact (2)": 5.2706266e-09,
+"great sword power up": 1.1802895e-08,
+"great sword run": 1.8542179,
+"great sword slash": 7.196885e-07,
+"great sword slash (2)": 3.0348837,
+"great sword strafe": 1.2413412,
+"great sword strafe (2)": 1.4228789,
+"great sword turn": 0.16935603,
+"great sword walk": 1.4525456,
+"two handed sword death": 0.83320844
+}
+ground_speed = {
+"Standing Dodge Backward": 1.2862092134903889,
+"Standing Dodge Forward": 2.0695148,
+"Standing Dodge Left": 1.8530610100976352,
+"Standing Dodge Right": 1.9044562043814823,
+"great sword attack": 3.9113086e-08,
+"great sword blocking": 0.19536625,
+"great sword idle": 9.11478e-07,
+"great sword impact": 5.131640425413655e-07,
+"great sword impact (2)": 4.392189e-09,
+"great sword power up": 3.372255617607932e-09,
+"great sword run": 2.5284789367155596,
+"great sword slash": 5.681751322060193e-07,
+"great sword slash (2)": 0.8589293596879491,
+"great sword strafe": 1.1284920302304353,
+"great sword strafe (2)": 1.2196105,
+"great sword turn": 0.23094004528089004,
+"great sword walk": 1.062838275258134,
+"two handed sword death": 0.34717018405596417
+}
