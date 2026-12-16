@@ -113,3 +113,53 @@ Decisions made while building:
 Open gaps:
 - Lock-on camera keeps the player dead-centre, so the boss hides behind them at range; wants a shoulder offset.
 
+## 7. Combat status (step 4.2 complete, logic only)
+
+Dodge clips arrived: `Standing Dodge Forward / Left / Right` (bow-grip, closed hand, so the sword grip
+reads). **No Backward clip** — `anim_config.gd` maps `dodge_back` to Forward as a stopgap; grab
+"Standing Dodge Backward" from Mixamo and repoint it. Tuning defaults were resized from roll values to
+standing-dodge values (0.45 s, 2.8 m, i-frames 0.08–0.32).
+
+New files:
+
+| Path | What |
+|---|---|
+| `scripts/attack_def.gd` + `resources/attacks/*.tres` | **One attack described as data**: `active_start`, `active_end`, `recovery_end`, `cancel_after`, combo window, damage, poise damage, stamina, knockback, lunge, `next_attack`. Four exist: `player_light_1` → `player_light_2`, `boss_overhead`, `boss_sweep`. **These timings are invented** and are exactly what gets replaced once the clips are measured. |
+| `scripts/damage_info.gd` | What a hit carries: amount, poise damage, knockback, source, attack id. |
+| `scripts/hitbox.gd` | Area3D, closed by default, opened only for the active window. One hit per victim per activation. Sweeps existing overlaps on open, so a point-blank swing cannot whiff. Draws a translucent red volume while live. |
+| `scripts/hurtbox.gd` | Always-monitorable volume; forwards to the body's `apply_damage()`. |
+| `scripts/arena_director.gd` | Death → pause → reset of both fighters. Signals `player_defeated`, `boss_defeated`, `fight_reset`. |
+| `tests/combat_test.tscn` | 43 checks, all passing. |
+
+Player gained `ATTACK` and `STAGGER` states, a 2-hit combo on buffered input, dodge-cancel after
+`cancel_after`, poise accumulation with a decay delay, hyperarmour during an active swing, and `reset()`.
+Boss gained a full state machine (IDLE/CHASE/ATTACK/STAGGER/DEAD), telegraph-then-commit tracking,
+attack choice by distance, poise, cooldown and `reset()`.
+
+Physics layers now: 1 world, 2 player, 3 enemy, 4 player_hitbox, 5 enemy_hitbox, 6 player_hurtbox,
+7 enemy_hurtbox. Hitboxes mask the opposing hurtbox layer only.
+
+Both test suites must stay green:
+- `godot --headless --path . res://tests/greybox_test.tscn` — 32 checks
+- `godot --headless --path . res://tests/combat_test.tscn` — 43 checks
+- `godot --path . --resolution 1280x720 res://tests/screenshot.tscn -- --out=<dir>` — 6 stills,
+  including both hitboxes mid-swing.
+
+Gotchas found while building, worth not rediscovering:
+- **GDScript lambdas capture locals by value.** `var hit = false; sig.connect(func(): hit = true)` never
+  updates `hit`. Signal observers must write to instance fields.
+- `Area3D.area_entered` does not fire for a body already inside the volume when monitoring is switched
+  on, so `Hitbox.activate()` sweeps `get_overlapping_areas()` explicitly.
+- A synthetic `Input.action_press` needs to be held for two physics frames before release, or
+  `is_action_just_pressed` can miss it.
+
+Dodge clips are now complete: Forward / Backward / Left / Right, all wired in `anim_config.gd`.
+Locked on, the body keeps facing the target and `dodge_state()` picks the clip from the dodge
+direction in body space; unlocked, the body turns into the dodge and Forward always plays.
+
+Known placeholders:
+- Hitbox volumes are crude boxes in front of the capsules (player 1.8 × 1.4 × 2.0, boss 2.6 × 2.0 × 2.8).
+  They want re-parenting under a `BoneAttachment3D` on the sword bone and resizing to the blade.
+- The boss has no telegraph *tell* beyond the lunge — no wind-up animation is wired yet.
+- No blocking, no backstab, no stamina cost on the boss, no i-frames on the boss.
+
