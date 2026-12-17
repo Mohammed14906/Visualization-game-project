@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://cbfee57kq1fno"]
+
+[ext_resource type="Script" uid="uid://eqhgbqvjavpx" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Resource" uid="uid://da6g217ljutmb" path="res://resources/combat_tuning.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/anim_config.tres" id="3"]
+[ext_resource type="Script" uid="uid://bxlfrvv8hvp4l" path="res://scripts/hitbox.gd" id="4"]
+[ext_resource type="Script" uid="uid://carsir4a41ijf" path="res://scripts/attack_def.gd" id="4_3v2ag"]
+[ext_resource type="Script" uid="uid://cc43q10jwnlav" path="res://scripts/hurtbox.gd" id="5"]
+[ext_resource type="Resource" uid="uid://dvja8bfu38mws" path="res://resources/attacks/player_light_1.tres" id="6"]
+[ext_resource type="Resource" uid="uid://da44itai567if" path="res://resources/attacks/player_light_2.tres" id="7"]
+[ext_resource type="Script" uid="uid://baixko4nlsq8u" path="res://scripts/animation_driver.gd" id="8"]
+[ext_resource type="PackedScene" uid="uid://fqwsmv7v58hm" path="res://assets/models/knight.glb" id="9"]
+[ext_resource type="AnimationLibrary" path="res://rig/knight_anims.res" id="10"]
+[ext_resource type="Resource" path="res://rig/clip_meta.tres" id="11"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="HitShape"]
+size = Vector3(1.8, 1.4, 2.8)
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.42
+height = 1.9
+
+[node name="Player" type="CharacterBody3D" unique_id=943502310 groups=["player"]]
+collision_layer = 2
+script = ExtResource("1")
+tuning = ExtResource("2")
+anim = ExtResource("3")
+camera_rig_path = NodePath("../CameraRig")
+attacks = Array[ExtResource("4_3v2ag")]([ExtResource("6"), ExtResource("7")])
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=453897901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape")
+
+[node name="Model" type="Node3D" parent="." unique_id=425040612]
+
+[node name="Visual" type="Node3D" parent="Model" unique_id=1540092377]
+script = ExtResource("8")
+model_scene = ExtResource("9")
+library = ExtResource("10")
+anim = ExtResource("3")
+clip_meta = ExtResource("11")
+fighter_path = NodePath("../..")
+
+[node name="Hitbox" type="Area3D" parent="Model" unique_id=722817442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.25)
+collision_layer = 8
+collision_mask = 64
+monitoring = false
+script = ExtResource("4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Hitbox" unique_id=100812580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4)
+shape = SubResource("HitShape")
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=1820177417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=989680486]
+shape = SubResource("HurtShape")
