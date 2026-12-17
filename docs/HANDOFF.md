@@ -163,3 +163,60 @@ Known placeholders:
 - The boss has no telegraph *tell* beyond the lunge — no wind-up animation is wired yet.
 - No blocking, no backstab, no stamina cost on the boss, no i-frames on the boss.
 
+## 8. Animation import and retarget (step 3.2 + 3.3 complete)
+
+Done headlessly. `.import` files are plain INI, the Godot importer runs under `--headless --import`,
+and BoneMap resources can be built and saved from a `SceneTree` script. No editor GUI was involved.
+
+| Path | What |
+|---|---|
+| `rig/mixamo_bonemap.tres` | SkeletonProfileHumanoid → `mixamorig_*`. 52/56 profile bones mapped (Root, eyes and jaw have no Mixamo equivalent). |
+| `rig/knight_bonemap.tres` | Identity map — the knight rig was already named for the profile. 33/56 mapped; the gaps are the mitten-hand finger bones the rig does not have, and the 8 `Cape_*` / `Tabard_*` spring bones sit outside the profile as intended. |
+| `rig/knight_anims.res` | **The consolidated AnimationLibrary.** 17 clips keyed by clip name, exactly matching `AnimConfig.clips`. This is what an AnimationPlayer loads. |
+| `tools/make_bonemaps.gd` | Regenerates both BoneMaps. |
+| `tools/build_anim_library.gd` | Rebuilds `knight_anims.res` from the imported clips. **Re-run after adding or re-importing any clip.** |
+| `tools/verify_retarget.gd` | End-to-end check: every track resolves against the knight skeleton, and a clip actually moves a bone. Exit 0 = pass. |
+| `tools/pose_shots.gd` + `.tscn` | Renders the knight at chosen times in chosen clips, for eyeballing the retarget. |
+| `tools/inspect_fbx.gd`, `tools/check_lib.gd`, `tools/tree_knight.gd` | One-off introspection helpers, kept because they are how the above was worked out. |
+
+Import settings now applied to the 17 clips and to `knight.glb`: bone map, `rename_bones`,
+`apply_node_transforms`, `fix_silhouette`, `normalize_position_tracks`, `overwrite_axis`,
+`reset_all_bone_poses_after_import`. Clips import as **AnimationLibrary** (`importer="animation_library"`),
+with `settings/loop_mode = 1` on idle, walk, run and both strafes.
+
+Clip lengths, measured (useful for the attack timings in §7):
+
+| State | Clip | Length |
+|---|---|---|
+| idle | great sword idle | 2.00 s |
+| walk | great sword walk | 1.37 s |
+| run | great sword run | 0.73 s |
+| strafe_left / right | great sword strafe / (2) | 1.10 / 1.17 s |
+| turn | great sword turn | 0.73 s |
+| dodge_forward / back / left / right | Standing Dodge * | 1.00 / 1.63 / 0.97 / 0.97 s |
+| attack_1 | great sword slash | 1.27 s |
+| attack_2 | great sword slash (2) | 3.53 s |
+| attack_heavy | great sword attack | 1.20 s |
+| hit | great sword impact | 0.87 s |
+| stagger | great sword impact (2) | 1.20 s |
+| block | great sword blocking | 0.50 s |
+| death | two handed sword death | 2.40 s |
+
+Things that cost time and should not be rediscovered:
+- The retargeter renames the skeleton node to **`GeneralSkeleton`** and marks it unique, so tracks read
+  `%GeneralSkeleton:Hips`. The target skeleton must go through the same retarget or no track resolves.
+- The `_subresources` key is the node's **path inside the imported scene**. The knight's skeleton is at
+  `KN_Rig/Skeleton3D`, not `Skeleton3D`; with the wrong key the settings are silently ignored and
+  nothing warns you.
+- Mixamo bones arrive as `mixamorig_Hips` (underscore — Godot sanitises the colon).
+- Every clip ships full finger tracks. The knight has mitten hands, so 340 tracks across the 17 clips
+  would log "couldn't resolve" on every play; `build_anim_library.gd` drops them (53 → 33 tracks/clip).
+- `great sword slash (2)` is **3.53 s** — far longer than the others. It is probably a multi-hit combo
+  clip rather than a single swing. Worth watching before using it as `attack_2`.
+
+Verified: 17/17 clips resolve against the knight, and `RightUpperArm` rotates 65.2° at t=0.6 s of the
+slash. Rendered poses (idle, slash, heavy, back-dodge, run, death) all show a correct silhouette.
+
+Noticed while rendering: under neutral lighting the armour reads **near-black** rather than steel.
+The baked atlas may not be fully wired on the glTF materials. Not investigated yet.
+
