@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AnimConfig" format=3 uid="uid://cqvrt1pnljk1a"]
+
+[ext_resource type="Script" uid="uid://ber1ptgif1fho" path="res://scripts/anim_config.gd" id="1_ri0lx"]
+
+[resource]
+script = ExtResource("1_ri0lx")
+clips = {
+"attack_overhead": "great sword attack",
+"attack_sweep": "great sword slash",
+"death": "two handed sword death",
+"idle": "great sword idle",
+"stagger": "great sword impact (2)",
+"walk": "great sword run"
+}

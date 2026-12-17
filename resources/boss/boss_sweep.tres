@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackDef" format=3 uid="uid://bumn3n5a4g51q"]
+
+[ext_resource type="Script" uid="uid://carsir4a41ijf" path="res://scripts/attack_def.gd" id="1_lp7ev"]
+
+[resource]
+script = ExtResource("1_lp7ev")
+id = &"boss_sweep"
+anim_state = "attack_sweep"
+active_start = 0.55
+active_end = 0.85
+recovery_end = 1.5
+cancel_after = 1.5
+combo_window_start = 1.5
+combo_window_end = 1.5
+damage = 25.0
+poise_damage = 25.0
+stamina_cost = 0.0
+knockback = 3.0
+lunge_distance = 0.4
+hitbox_name = &"HitboxSweep"

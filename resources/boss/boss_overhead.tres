@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackDef" format=3 uid="uid://cte8u0fnxbiic"]
+
+[ext_resource type="Script" uid="uid://carsir4a41ijf" path="res://scripts/attack_def.gd" id="1_y5hpe"]
+
+[resource]
+script = ExtResource("1_y5hpe")
+id = &"boss_overhead"
+anim_state = "attack_overhead"
+active_start = 0.7
+active_end = 0.95
+recovery_end = 1.8
+cancel_after = 1.8
+combo_window_start = 1.8
+combo_window_end = 1.8
+damage = 35.0
+poise_damage = 35.0
+stamina_cost = 0.0
+knockback = 4.0
+lunge_distance = 0.8
+hitbox_name = &"HitboxOverhead"
