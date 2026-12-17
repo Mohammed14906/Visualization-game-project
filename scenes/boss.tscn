@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://ccms2nnglqnur"]
+
+[ext_resource type="Script" uid="uid://c3xi4iia1b84o" path="res://scripts/boss.gd" id="1"]
+[ext_resource type="Script" uid="uid://bxlfrvv8hvp4l" path="res://scripts/hitbox.gd" id="2"]
+[ext_resource type="Script" uid="uid://carsir4a41ijf" path="res://scripts/attack_def.gd" id="2_wqpjq"]
+[ext_resource type="Script" uid="uid://cc43q10jwnlav" path="res://scripts/hurtbox.gd" id="3"]
+[ext_resource type="Resource" uid="uid://cte8u0fnxbiic" path="res://resources/boss/boss_overhead.tres" id="3_0onds"]
+[ext_resource type="Resource" uid="uid://bumn3n5a4g51q" path="res://resources/boss/boss_sweep.tres" id="4_lfs1x"]
+[ext_resource type="Script" uid="uid://baixko4nlsq8u" path="res://scripts/animation_driver.gd" id="7_8eiau"]
+[ext_resource type="PackedScene" uid="uid://fqwsmv7v58hm" path="res://assets/models/knight.glb" id="8_vn2fc"]
+[ext_resource type="AnimationLibrary" path="res://rig/knight_anims.res" id="9_gqd3i"]
+[ext_resource type="Resource" uid="uid://cqvrt1pnljk1a" path="res://resources/boss/boss_anim.tres" id="10_mautr"]
+[ext_resource type="Resource" path="res://rig/clip_meta.tres" id="11_ho3mf"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.7
+height = 2.9
+
+[sub_resource type="CapsuleMesh" id="Mesh"]
+radius = 0.6
+height = 2.8
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+albedo_color = Color(0.45, 0.14, 0.14, 1)
+roughness = 0.6
+
+[sub_resource type="BoxShape3D" id="OverheadShape"]
+size = Vector3(3, 3, 3)
+
+[sub_resource type="BoxShape3D" id="SweepShape"]
+size = Vector3(2.2, 0.9, 1.2)
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.8
+height = 3.0
+
+[node name="Boss" type="CharacterBody3D" unique_id=302033532 groups=["enemy"]]
+collision_layer = 4
+script = ExtResource("1")
+move_speed = 5.5
+turn_speed = 6.0
+attack_cooldown = 0.8
+attacks = Array[ExtResource("2_wqpjq")]([ExtResource("3_0onds"), ExtResource("4_lfs1x")])
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=305022626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("Shape")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=280023089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+visible = false
+mesh = SubResource("Mesh")
+surface_material_override/0 = SubResource("Mat")
+
+[node name="FacingMarker" type="MeshInstance3D" parent="." unique_id=1732395091]
+transform = Transform3D(0.22, 0, 0, 0, 0.22, 0, 0, 0, 0.6, 0, 2.3, 0.5)
+visible = false
+mesh = SubResource("Mesh")
+
+[node name="HitboxOverhead" type="Area3D" parent="." unique_id=1763125099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2)
+collision_layer = 16
+collision_mask = 32
+monitoring = false
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxOverhead" unique_id=895404523]
+shape = SubResource("OverheadShape")
+
+[node name="HitboxSweep" type="Area3D" parent="." unique_id=1232083176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.5)
+collision_layer = 16
+collision_mask = 32
+monitoring = false
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxSweep" unique_id=1442841252]
+shape = SubResource("SweepShape")
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=2129331621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=1970298882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("HurtShape")
+
+[node name="Model" type="Node3D" parent="." unique_id=361617574]
+
+[node name="Visual" type="Node3D" parent="Model" unique_id=1261095141]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+script = ExtResource("7_8eiau")
+model_scene = ExtResource("8_vn2fc")
+library = ExtResource("9_gqd3i")
+anim = ExtResource("10_mautr")
+clip_meta = ExtResource("11_ho3mf")
+fighter_path = NodePath("../..")
+run_threshold = 99.0
