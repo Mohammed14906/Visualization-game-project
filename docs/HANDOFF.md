@@ -220,3 +220,26 @@ slash. Rendered poses (idle, slash, heavy, back-dodge, run, death) all show a co
 Noticed while rendering: under neutral lighting the armour reads **near-black** rather than steel.
 The baked atlas may not be fully wired on the glTF materials. Not investigated yet.
 
+## 9. Knight wired into play
+
+The player is no longer a capsule. `scripts/animation_driver.gd` instantiates the model, builds an
+AnimationPlayer against `rig/knight_anims.res`, and plays a clip chosen from the fighter's gameplay
+state each frame. It is deliberately all done in code: the retargeter marks the skeleton as a unique
+name (`%GeneralSkeleton`) and that resolves far more predictably at runtime than through a .tscn.
+
+It drives either a `Player` or a `Boss` — so the step 4.5 boss model needs no new code, only a
+different `model_scene` and palette.
+
+- States map through `AnimConfig`, so no clip name is written in gameplay code.
+- Locomotion picks idle / walk / run by speed, and the strafes when locked on and travelling sideways.
+- **Attack clips are time-scaled to fill their `AttackDef` timeline** (`fit_attacks_to_timing`), so the
+  swing lines up with the hitbox window despite the timings being invented. Once the real timings are
+  measured this can be switched off, and the clips will play at their authored speed.
+
+Esc now releases the mouse, and a second Esc quits.
+
+Still a capsule: **the boss**. That is step 4.5 of the plan, not an oversight.
+
+Not yet done on the knight: spring bones for `Cape_1..4` and the tabard chains (the cape is rigid
+while moving), and the hitbox is still a box in front of the body rather than hung off the sword bone.
+
