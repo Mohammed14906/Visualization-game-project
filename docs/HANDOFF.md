@@ -243,3 +243,41 @@ Still a capsule: **the boss**. That is step 4.5 of the plan, not an oversight.
 Not yet done on the knight: spring bones for `Cape_1..4` and the tabard chains (the cape is rigid
 while moving), and the hitbox is still a box in front of the body rather than hung off the sword bone.
 
+## 10. Playtest round 1 — fixes
+
+From the first play session.
+
+**Dodge played no animation and the knight "teleported".** Two causes, both fixed in
+`animation_driver.gd`:
+1. Only *attacks* were time-scaled. The dodge clips are 0.97–1.63 s but a dodge lasts 0.45 s, so you
+   saw the first third of a wind-up and then a snap back to walk. Scaling now covers dodges, stagger,
+   hit and heal via `_window_for()`; locomotion still plays at authored speed because it loops.
+2. The driver only replayed when the *clip name* changed, so a second dodge in a row never restarted.
+   It now detects state re-entry (`_restarted()`) by watching for `state_time` resetting.
+
+**The boss hitbox was enormous** — 14.6 m³ reaching 3.2 m. `AttackDef.hitbox_name` existed but was
+never read; it is now. The boss has two volumes instead of one shared box:
+`HitboxOverhead` (1.2 × 1.8 × 1.4, 3.0 m³) and `HitboxSweep` (2.2 × 0.9 × 1.2, 2.4 m³) — about 80 %
+smaller. `attack_ranges` came down from `[3.2, 5.0]` to `[2.8, 3.4]` so the boss no longer commits
+from outside its own reach. The player resolves hitboxes by name the same way, for when the volume
+moves onto the sword bone.
+
+**Stamina rebalanced** as asked: dodge 22 → **32**, light_1 22 → **12**, light_2 26 → **16**.
+Attacking is now cheap and dodging is the expensive habit.
+
+**Healing added.** `R` (or pad X). Four charges, 45 HP, 1.1 s committed — no cancel, no i-frames, and
+the charge is spent up front, so being caught mid-drink costs the flask and gives nothing. Respawn
+refills. Clip is `great sword power up` mapped to the `heal` state, time-scaled into the 1.1 s window;
+there is no drink animation in the pack and it reads as a chug-and-brace. HUD shows `Flask ***-`.
+
+**Found while testing:** a respawn countdown already in flight was not cancelled by a manual
+`reset_fight()`, so the stale timer fired later and reset the fight a second time. `ArenaDirector`
+now carries a `_reset_token` that stale countdowns check before firing.
+
+**Also found:** `animation_driver` decided clips in `_process` while the state machines run in
+`_physics_process`, so the choice could land a frame late — intermittently showing idle instead of the
+dodge. It now decides on the physics step; playback stays on the idle step so motion is still
+interpolated. This surfaced as a flaky test, which is the only reason it was caught.
+
+Suites now: greybox 32, combat **62** (stable over 5 consecutive runs), retarget PASS.
+
