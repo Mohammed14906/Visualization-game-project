@@ -281,3 +281,59 @@ interpolated. This surfaced as a flaky test, which is the only reason it was cau
 
 Suites now: greybox 32, combat **62** (stable over 5 consecutive runs), retarget PASS.
 
+## 11. Playtest round 2 — fixes
+
+**The dodge was never the animation driver's fault.** `tools/inspect_motion.gd` showed the clips
+carry real hip translation: dodges 1.8-2.1 m, and **walk 1.45 m, run 1.85 m, strafe 1.24 m** as well.
+They were not all downloaded "In Place". Movement is code-driven, so that travel was being applied
+twice: the body slid out of its capsule and snapped back. `build_anim_library.gd` now measures the
+travel into `rig/clip_meta.tres` and strips the horizontal component (keeping vertical).
+
+Two supporting fixes:
+- **Clip windows.** A dodge lasts 0.45 s against a 1.0-1.63 s clip whose first fifth is the body
+  settling, so playing from t=0 showed only a wind-up. `AnimConfig.clip_windows` names the slice to
+  play; the driver seeks to its start and scales so the slice fills the state.
+- **Stride matching.** `clip_meta` records authored ground speeds (walk 1.06 m/s, run 2.53 m/s) so
+  locomotion plays at the pace the body travels. Clamped to 0.7-1.8x, so some sliding remains at
+  full sprint - lowering `run_speed` toward ~2.5x the clip speed is the real fix, but that is a
+  feel call.
+
+**Health bar "maximum increasing"** was a layout bug, not a value bug. The bars shared a
+`VBoxContainer` with the debug state label; a VBoxContainer sizes to its widest child, so when the
+state text grew ("HEAL ... boss: ATTACK boss_overhead") the bars physically stretched while the fill
+fraction stayed put. Bars and variable-length text are now in separate containers.
+
+**The colosseum is in** - `scenes/arena_colosseum.tscn`, now the main scene. The greybox stays, and
+both test suites still use it so they load instantly. Two import problems, both fixed in
+`tools/coloso_post_import.gd` and baked at import:
+- glTF carried **Blender watt values**: braziers at 13,588 energy / 4096 m range, sun at 1,502. The
+  scene rendered pure white. Rescaled to 3.2 / 5.0 / 1.05, omni shadows off.
+- Every `albedo_color` was white. Material names, roughness and metallic survived, but the colours
+  lived in Blender procedural node graphs that glTF cannot export - so there was nothing to bake.
+  The palette from section 3 is reapplied by material name with narrow-band triplanar noise.
+
+**Found by running the game, not by the tests:** the `heal` action was missing from the input map.
+The earlier text insert into `project.godot` landed it under `[input_devices]`, because Godot
+reorders sections when it rewrites that file. The tests called `start_heal()` directly and never
+touched the binding. Added properly via `ProjectSettings` (`tools/add_heal_action.gd`).
+
+Suites: greybox 32, combat **68**, retarget PASS.
+
+## 12. Playtest round 3 — fixes
+
+**Walk looked off: it was my clamp.** `locomotion_speed_range` was 0.7-1.8, which was too tight for
+clips authored far slower than the tuning, so the feet slid: walk +13 %, sprint +17 %, strafe +40 %.
+Widened to 0.6-3.2, so nothing clamps and slide is zero. The trade is playback rate - strafe now runs
+at 3.01x, which is a hurried stride. Slower movement speeds (walk ~1.4, run ~3.8, strafe ~1.5) would
+put every clip near 1.3x; that is a feel call, not mine to make. `tools/check_stride.gd` prints the
+trade-off.
+
+**Second walk problem: moonwalking again.** Locked on and backing away, the forward walk clip played.
+There is no backward locomotion clip, so `walk_rev` / `run_rev` play the same clips in reverse.
+Unlocked is unaffected - the body turns to face its direction of travel.
+
+**Flask readout** was not a bug: it was pips (`****` held, `-` spent) by design, and it read badly.
+Now `Flask 3 / 4`.
+
+Suites: greybox 32, combat **79**, retarget PASS.
+
