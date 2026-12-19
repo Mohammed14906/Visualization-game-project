@@ -1,0 +1,80 @@
+name: tests
+
+# Runs both headless suites. The binary assets are not in the repo, so the job
+# needs the asset pack: set the repository variable ASSETS_URL to the pack's
+# download URL (Settings -> Secrets and variables -> Actions -> Variables).
+# Without it the job reports "assets not configured" and succeeds without testing,
+# rather than failing red on every push.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.8
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check whether an asset pack is configured
+        id: cfg
+        env:
+          ASSETS_URL: ${{ vars.ASSETS_URL }}
+        run: |
+          if [ -n "$ASSETS_URL" ]; then
+            echo "have_assets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_assets=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Assets not configured::Set the ASSETS_URL repository variable to run the test suites in CI. Skipping."
+          fi
+
+      - name: Cache Godot
+        if: steps.cfg.outputs.have_assets == 'true'
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}-stable
+        if: steps.cfg.outputs.have_assets == 'true' && steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          file="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl -fL -o /tmp/godot.zip "$base/${file}.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/"$file" ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Restore assets
+        if: steps.cfg.outputs.have_assets == 'true'
+        env:
+          COLOSSEUM_ASSETS_URL: ${{ vars.ASSETS_URL }}
+        run: ./tools/dev/fetch_assets.sh
+
+      # Godot's first headless import of a 4K atlas can exit non-zero while still
+      # producing a usable cache, so this step is tolerant and the suites below
+      # are the real gate. Two passes: the second resolves anything the first
+      # imported out of dependency order.
+      - name: Import
+        if: steps.cfg.outputs.have_assets == 'true'
+        run: |
+          ~/godot/godot --headless --path . --import || true
+          ~/godot/godot --headless --path . --import || true
+
+      - name: Locomotion and camera (32 checks)
+        if: steps.cfg.outputs.have_assets == 'true'
+        run: ~/godot/godot --headless --path . res://tests/greybox_test.tscn
+
+      - name: Combat and animation (79 checks)
+        if: steps.cfg.outputs.have_assets == 'true'
+        run: ~/godot/godot --headless --path . res://tests/combat_test.tscn
