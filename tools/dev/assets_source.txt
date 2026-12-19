@@ -1,0 +1,11 @@
+# Where fetch_assets.ps1 / fetch_assets.sh gets the binary asset pack from.
+#
+# Put the download URL of the `colosseum-assets-<version>.zip` release asset on
+# its own line below, with no quotes. Anything starting with # is ignored.
+#
+# After creating the GitHub Release, the URL looks like:
+#   https://github.com/<owner>/<repo>/releases/download/assets-v1/colosseum-assets-v1.zip
+#
+# Until that is filled in, teammates must pass the pack explicitly:
+#   .\tools\dev\fetch_assets.ps1 -From <path-to-zip>
+
