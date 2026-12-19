@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://82w3jh6dp8fg"]
+
+[ext_resource type="PackedScene" uid="uid://brpu1cj4jlfcu" path="res://assets/models/coloso.glb" id="1"]
+[ext_resource type="PackedScene" uid="uid://cbfee57kq1fno" path="res://scenes/player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ccms2nnglqnur" path="res://scenes/boss.tscn" id="3"]
+[ext_resource type="Script" uid="uid://bhind6a8pblwy" path="res://scripts/camera_rig.gd" id="4"]
+[ext_resource type="Resource" uid="uid://da6g217ljutmb" path="res://resources/combat_tuning.tres" id="5"]
+[ext_resource type="Script" uid="uid://dt40pkdkjyrt" path="res://scripts/hud.gd" id="6"]
+[ext_resource type="Script" uid="uid://7b3kgix1f2pu" path="res://scripts/arena_director.gd" id="7"]
+[ext_resource type="Script" uid="uid://dxk2ulu3y5gu0" path="res://scenes/torch_flicker.gd" id="8_t0q6s"]
+[ext_resource type="Script" uid="uid://bvyhs2g6is0xh" path="res://scenes/level_manager.gd" id="9_1vh28"]
+[ext_resource type="Script" uid="uid://cqsj4x8fg2ssk" path="res://scenes/arrow_camera.gd" id="10_u28wl"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky"]
+sky_top_color = Color(0.22, 0.3, 0.46, 1)
+sky_horizon_color = Color(0.56, 0.52, 0.46, 1)
+ground_bottom_color = Color(0.17, 0.15, 0.13, 1)
+ground_horizon_color = Color(0.4, 0.37, 0.32, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="SkyRes"]
+sky_material = SubResource("Sky")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("SkyRes")
+ambient_light_source = 3
+ambient_light_color = Color(0.46, 0.45, 0.44, 1)
+ambient_light_sky_contribution = 0.3
+ambient_light_energy = 0.4
+tonemap_mode = 3
+tonemap_exposure = 0.85
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.2
+ssao_power = 2.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.82, 0.78, 0.72, 1)
+fog_light_energy = 0.7
+fog_sun_scatter = 0.15
+fog_density = 0.0
+fog_aerial_perspective = 0.15
+fog_height = 2.5
+fog_height_density = 0.06
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.004
+volumetric_fog_albedo = Color(0.82, 0.78, 0.72, 1)
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 90.0
+volumetric_fog_ambient_inject = 0.05
+
+[node name="ArenaColosseum" type="Node3D" unique_id=355775638]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=777861297]
+transform = Transform3D(0.70710677, -0.7071068, -2.1073426e-08, 0.579228, 0.5792279, 0.57357645, -0.4055798, -0.40557978, 0.81915206, 0, 10, 0)
+light_color = Color(1, 0.8235294, 0.6313726, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1621648694]
+environment = SubResource("Env")
+
+[node name="Colosseum" parent="." unique_id=1105587782 instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.014830589, -2.3841858e-07, 0.040520668)
+
+[node name="Player" parent="." unique_id=157740673 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 8)
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=851672508]
+script = ExtResource("4")
+tuning = ExtResource("5")
+target_path = NodePath("../Player")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig" unique_id=1749099745]
+spring_length = 4.2
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D" unique_id=1209837416]
+fov = 70.0
+far = 400.0
+
+[node name="Boss" parent="." unique_id=260830248 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -6)
+
+[node name="Director" type="Node" parent="." unique_id=237584628]
+script = ExtResource("7")
+tuning = ExtResource("5")
+player_path = NodePath("../Player")
+boss_path = NodePath("../Boss")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=262867221]
+script = ExtResource("6")
+player_path = NodePath("../Player")
+boss_path = NodePath("../Boss")
+
+[node name="Root" type="Control" parent="HUD" unique_id=1229847783]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Left" type="VBoxContainer" parent="HUD/Root" unique_id=55936142]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 344.0
+offset_bottom = 76.0
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="Health" type="ProgressBar" parent="HUD/Root/Left" unique_id=1476329674]
+custom_minimum_size = Vector2(320, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+value = 100.0
+show_percentage = false
+
+[node name="Stamina" type="ProgressBar" parent="HUD/Root/Left" unique_id=673861219]
+custom_minimum_size = Vector2(260, 12)
+layout_mode = 2
+size_flags_horizontal = 0
+value = 100.0
+show_percentage = false
+
+[node name="FlaskLabel" type="Label" parent="HUD/Root/Left" unique_id=1691526639]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Flask"
+clip_text = true
+
+[node name="Debug" type="VBoxContainer" parent="HUD/Root" unique_id=1764700473]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 824.0
+offset_bottom = 132.0
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="StateLabel" type="Label" parent="HUD/Root/Debug" unique_id=1340716050]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MOVE"
+clip_text = true
+
+[node name="BossHealth" type="ProgressBar" parent="HUD/Root" unique_id=1804467409]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -70.0
+offset_right = 300.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+max_value = 600.0
+value = 600.0
+show_percentage = false
+
+[node name="Hints" type="Label" parent="HUD/Root" unique_id=178684655]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 110.0
+grow_horizontal = 0
+text = "WASD move   Shift sprint
+Space dodge   E attack   R heal   Q lock-on
+Esc release mouse, Esc again to quit"
+horizontal_alignment = 2
+
+[node name="TorchFlicker" type="Node" parent="." unique_id=869532307]
+script = ExtResource("8_t0q6s")
+flicker_amount = 0.5
+
+[node name="LevelManager" type="Node" parent="." unique_id=709116854]
+script = ExtResource("9_1vh28")
+
+[node name="ArrowCamera" type="Node" parent="." unique_id=178574116]
+script = ExtResource("10_u28wl")
