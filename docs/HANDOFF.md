@@ -337,3 +337,15 @@ Now `Flask 3 / 4`.
 
 Suites: greybox 32, combat **79**, retarget PASS.
 
+## 13. Documentation
+
+Three documents under `game/docs/`, written so the project can be resumed with no prior context:
+
+| File | What | Lines |
+|---|---|---|
+| `RESUME.md` | **Start here.** Orientation, every command, architecture diagram, both state machines, the combat pipeline, the full animation pipeline with the reasoning behind each technique, colosseum import, testing approach, gotchas, a tuning snapshot, a prioritised next-steps list, and a decision log explaining why things are as they are. | 422 |
+| `API.md` | Every script, class, signal, enum, constant, exported property and function with its doc comment. **Generated from source** by `tools/gen_api_reference.gd`, so it cannot drift. Re-run it after changing any script. | 857 |
+| `GODOT_REFERENCE.md` | Condensed reference: layout, script roles, layers, pipeline summary, tool table. | 231 |
+
+Current state at time of writing: greybox 32 checks, combat 79 checks, retarget PASS, 18 clips in
+the library, 14 gameplay scripts, 15 tools, 4 attack definitions.
