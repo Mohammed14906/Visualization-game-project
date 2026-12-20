@@ -5,6 +5,8 @@ the art is **procedurally generated in Blender by scripts**, the game is **Godot
 
 ![The knight in the colosseum](docs/images/arena.jpg)
 
+**[Watch the video demo](https://drive.google.com/drive/folders/1Bx_LtBqwrQ9YfTFSlUFwgpZHJkxuAee3?usp=sharing)** — gameplay capture, for when you do not want to build it.
+
 
 | | |
 |---|---|
